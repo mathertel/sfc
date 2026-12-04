@@ -28,6 +28,14 @@ const bundles = [
       export default markdownItAttrs;
     `,
   },
+  {
+    file: "markdown-it-alert.mjs",
+    source: `
+      import { alert } from "@mdit/plugin-alert";
+      globalThis.markdownItAlert = alert;
+      export { alert };
+    `,
+  },
 ];
 
 await Promise.all(

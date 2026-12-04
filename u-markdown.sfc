@@ -32,6 +32,7 @@ export default class MyMarkdown extends UComponent {
     super();
     this.importScript("assets/markdown-it.mjs");
     this.importScript("assets/markdown-it-attrs.mjs");
+    this.importScript("assets/markdown-it-alert.mjs");
   }
 
   // fetch file content
@@ -56,7 +57,8 @@ export default class MyMarkdown extends UComponent {
         linkify: true,
         typographer: true
       })
-        .use(window.markdownItAttrs);
+        .use(window.markdownItAttrs)
+        .use(window.markdownItAlert);
     }
     this.innerHTML = this.md.render(this.srcText);
   }
