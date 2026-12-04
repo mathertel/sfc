@@ -20,105 +20,64 @@ When both value and cssvar are given the given value will overwrite the cssvar l
 
 
 <template>
-  <label tabindex="0">
-    <input value="#FFFFFF" type="color">
-    <div class="code">#FFEx00</div>
-    <div class="pad"></div>
-  </label>
+  <input type="color" style="border:0;padding: 0;background-color: transparent;">
+  <span class="hexcode"></span>
+  <span class="initCode"></span>
+  <span class="pad" style="display: none;"></span>
 </template>
-
-<style scoped>
-  :host {
-    display: inline-block;
-    height: 1lh;
-    width: 11ch;
-    vertical-align: text-bottom;
-  }
-
-  label {
-    position: absolute;
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-gap: 0.2em;
-
-    div {
-      display: inline-block;
-      font-family: 'Courier New', Courier, monospace;
-      font-weight: bold;
-    }
-
-    input {
-      display: none;
-    }
-
-    .pad {
-      border-radius: 100%;
-      aspect-ratio: 1;
-      border: 1px solid black;
-    }
-  }
-</style>
 
 <script>
   export default class UColor extends UComponent {
     static observedAttributes = ["value"];
+    // name of the css variable for a color.
     cssvar = '';
 
-    // convert color values to hex using canvas context
-    _hexColor(colorval) {
-      let ret = colorval;
-
-      if (colorval.match(/^#[0-9a-f]{6}$/, 'i')) {
-        // ok.
-
-      } else if (colorval.match(/^#[0-9A-F]{3}$/, 'i')) {
-        // convert #rgb to #rrggbb
-        ret = '#' + colorval[1] + colorval[1] + colorval[2] + colorval[2] + colorval[3] + colorval[3];
-
-      } else {
-        let m;
-        if (m = colorval.match(/^light-dark\(([a-z]+\(.+\)), ([a-z]+\(.+\))\)$/, 'i')) {
-          // use the light color for now...
-          colorval = m[1].trim();
-
-        } else if (m = colorval.match(/^light-dark\(([a-z]+),.+\)$/, 'i')) {
-          // use the light color for now...
-          colorval = m[1].trim();
-        }
-        // convert using canvas...
-        var ctx = document.createElement('canvas').getContext('2d');
-        ctx.strokeStyle = colorval;
-        ret = ctx.strokeStyle;
+    // convert the "rgb(r,g,b)" format to "#RRGGBB" format
+    _hex(colorVal) {
+      const match = colorVal.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i);
+      if (!match) {
+        return colorVal;
       }
-      return (ret);
+
+      const channels = match.slice(1).map(Number);
+      if (channels.some((channel) => channel > 255)) {
+        return colorVal;
+      }
+
+      return '#' + channels
+        .map((channel) => ('0' + channel.toString(16)).slice(-2))
+        .join('');
     }
 
+
     init() {
-      // console.debug('UColor', 'init()');
+      // debugger;
       this.cssvar = this.getAttribute('cssvar');
       const oInput = this.shadowRoot.querySelector('input');
+      const dom = this.shadowRoot;
 
-      // propagate color value change...
       oInput.addEventListener('change', (evt) => {
+        // propagate color value change...
         this.value = evt.target.value;
       });
 
       if (this.cssvar) {
-        const col = getComputedStyle(document.documentElement).getPropertyValue('--' + this.cssvar);
+        const cssVal = getComputedStyle(document.documentElement).getPropertyValue('--' + this.cssvar);
         // console.debug('UColor', `col=${col}`);
-        oInput.setAttribute('value', col);
-        this.setAttribute('value', col);
+        oInput.setAttribute('value', cssVal);
+        dom.querySelector('.initCode').textContent = cssVal;
+        this.setAttribute('value', cssVal);
       }
     } // init()
 
 
     attributeChangedCallback(name, oldValue, newValue) {
       // console.debug('UColor', "attributeChanged", name, oldValue, newValue);
-      this.cssvar = this.getAttribute('cssvar');
+      // this.cssvar = this.getAttribute('cssvar');
 
       if (name === 'value') {
         const dom = this.shadowRoot;
-        const oCode = dom.querySelector('.code');
+        const oCode = dom.querySelector('.hexcode');
         const oPad = dom.querySelector('.pad');
         const oInput = dom.querySelector('input');
 
@@ -127,13 +86,17 @@ When both value and cssvar are given the given value will overwrite the cssvar l
           oCode.textContent = '(none)';
 
         } else {
+          // update UI elements
           oPad.style.backgroundColor = newValue;
-          newValue = this._hexColor(oPad.style.backgroundColor);
-          oInput.setAttribute('value', newValue);
-          oCode.textContent = newValue;
+          let rgbValue = window.getComputedStyle(oPad).backgroundColor;
+          console.log("rgbValue", newValue, rgbValue);
+
+          rgbValue = this._hex(rgbValue);
+          oInput.setAttribute('value', rgbValue);
+          oCode.textContent = rgbValue;
 
           if (this.cssvar) {
-            // a css variable should be changed.
+            // update css variable.
             document.querySelector(":root").style.setProperty('--' + this.cssvar, newValue);
           }
           // create a change event like on inputs 

@@ -22,7 +22,7 @@
     "build": "npm run test:src && npm run build:loader",
     "pack": "bin\\pack.bat",
     "publish:site": "copy /Y build\\*.* C:\\Users\\Matthias\\Projects\\mathertel-WebSite\\mathertel9\\wwwroot\\sfc",
-    "linkcheck": "markdown-link-check ./doc",
+    "linkcheck": "markdown-link-check ./doc -c .markdown-link-check.config.json -q",
     "dev": "run-p test:src build:loader-watch serve"
   },
   "devDependencies": {

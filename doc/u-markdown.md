@@ -55,9 +55,46 @@ internal implementation details.
 
 ## Additional Notes
 
-The component loads `assets/markdown-it.mjs` and
-`assets/markdown-it-attrs.mjs` via `importScript`. These browser modules are
-generated from the installed npm packages with `npm run build:markdown`; see
+The component loads markdown-it plugins.
+
+### markdown-it-attrs Plugin
+
+Add attributes to Markdown elements with this syntax:
+
+```md
+# Hello world {#my-id .my-class}
+```
+
+This adds `id="my-id"` and `class="my-class"` to the `<h1>` element:
+
+`<h1 id="my-id" class="my-class">Hello world</h1>`
+
+### @mdit/plugin-alert
+
+The alert plugin supports `note`, `tip`, `important`, `warning`, and `caution`
+(case-insensitive). For example:
+
+```md
+> [!WARNING]
+> Be careful.
+```
+
+This renders GitHub-style alert markup with classes such as
+`.markdown-alert-warning`:
+
+```html
+<div class="markdown-alert markdown-alert-warning">...</div>
+```
+
+displayed as
+
+> [!WARNING]
+> Be careful.
+
+Add CSS for `.markdown-alert` and its type-specific classes to style the alerts.
+
+These browser modules are generated from the installed npm packages with
+`npm run build:markdown`; see
 [`assets/readme.md`](../assets/readme.md) for the update process.
 
 Open Topics:
@@ -70,4 +107,6 @@ Open Topics:
 * <https://developer.mozilla.org/en-US/docs/Web/Web_Components/Using_custom_elements>
 * <https://zerodevx.github.io/zero-md/>
 * requestIdleCallback, SetTimeout VS RequestAnimationFrame
-
+* [markdown-it](https://www.npmjs.com/package/markdown-it)
+* [markdown-it-attrs](https://www.npmjs.com/package/markdown-it-attrs)
+* [@mdit/plugin-alert](https://www.npmjs.com/package/@mdit/plugin-alert)

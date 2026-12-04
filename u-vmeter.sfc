@@ -1,0 +1,188 @@
+<!--
+File: u-vmeter.sfc
+
+`<u-vmeter>` displays one numeric value as a bottom-filled vertical SVG bar, with
+an optional scale, color thresholds and an HTML `<output>` readout.
+-->
+
+<template>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 220" role="meter" aria-label="Vertical meter">
+    <rect part="track" x="10" y="10" width="24" height="200" />
+    <rect id="fill" part="fill" x="10" y="210" width="24" height="0" />
+    <g id="scale" part="scale" aria-hidden="true"></g>
+  </svg>
+  <output part="value" hidden></output>
+</template>
+
+<style scoped>
+  :host {
+    display: inline-block;
+    width: 100px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    font: 10px sans-serif;
+    overflow: visible;
+  }
+
+  [part=track] {
+    fill: var(--vmeter-back, #ddd);
+    stroke: currentcolor;
+  }
+
+  [part=fill] {
+    fill: var(--vmeter-color, #357abd);
+  }
+
+  line {
+    stroke: currentcolor;
+  }
+
+  text {
+    fill: currentcolor;
+    dominant-baseline: middle;
+  }
+
+  output {
+    display: block;
+    text-align: center;
+  }
+
+  [hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  export default class UVMeter extends UComponent {
+    static observedAttributes = ["min", "max", "value", "units", "show-scale", "show-value"];
+
+    #options = {
+      min: 0,
+      max: 100,
+      units: "",
+      showScale: false,
+      showValue: false,
+      steps: 5,
+      segments: []
+    };
+    #value = null;
+
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      if (name === "value") {
+        if (newValue === null) this.clear();
+        else this.draw(newValue);
+      } else {
+        const keys = { "show-scale": "showScale", "show-value": "showValue" };
+        const key = keys[name] || name;
+        let value = newValue;
+        if (name === "min" || name === "max") {
+          value = newValue === null ? (name === "min" ? 0 : 100) : this.#number(newValue);
+        } else if (name === "units") {
+          value = newValue || "";
+        } else {
+          value = newValue !== null;
+        }
+        // Attributes can arrive in either order; validate the complete range at render time.
+        this.#options = { ...this.#options, [key]: value };
+        this.#render();
+      }
+    }
+
+    init() {
+      this.#render();
+    }
+
+    setOptions(opts) {
+      if (!opts || typeof opts !== "object" || Array.isArray(opts)) {
+        throw new TypeError("u-vmeter: options must be an object.");
+      }
+      const options = { ...this.#options, ...opts };
+      if (!Number.isFinite(options.min) || !Number.isFinite(options.max) ||
+        options.max <= options.min || !Number.isFinite(options.max - options.min)) {
+        throw new RangeError("u-vmeter: max must be greater than min, with a finite range.");
+      }
+      if (!Number.isInteger(options.steps) || options.steps < 1 || options.steps > 100) {
+        throw new RangeError("u-vmeter: steps must be an integer from 1 to 100.");
+      }
+      if (typeof options.units !== "string" ||
+        typeof options.showScale !== "boolean" || typeof options.showValue !== "boolean") {
+        throw new TypeError("u-vmeter: units must be text; showScale and showValue must be booleans.");
+      }
+      if (!Array.isArray(options.segments) || options.segments.some(segment =>
+        !segment || !Number.isFinite(segment.value) ||
+        typeof segment.color !== "string" || !CSS.supports("color", segment.color))) {
+        throw new TypeError("u-vmeter: segments must contain finite values and valid CSS colors.");
+      }
+      options.segments = options.segments.map(segment => ({ ...segment }))
+        .sort((a, b) => a.value - b.value);
+      this.#options = options;
+      this.#render();
+    }
+
+    draw(value) {
+      this.#value = this.#number(value);
+      this.#render();
+    }
+
+    clear() {
+      this.#value = null;
+      this.#render();
+    }
+
+    #number(value) {
+      if ((typeof value !== "number" && typeof value !== "string") ||
+        (typeof value === "string" && !value.trim()) || !Number.isFinite(Number(value))) {
+        throw new TypeError("u-vmeter: value must be a finite number.");
+      }
+      return Number(value);
+    }
+
+    #render() {
+      const { min, max, units, showScale, showValue, steps, segments } = this.#options;
+      const svg = this.shadowRoot.querySelector("svg");
+      const fill = this.shadowRoot.getElementById("fill");
+      const scale = this.shadowRoot.getElementById("scale");
+      const output = this.shadowRoot.querySelector("output");
+      const valid = max > min && Number.isFinite(max - min);
+      const value = this.#value;
+      const clamped = value === null || !valid ? min : Math.max(min, Math.min(max, value));
+      const height = valid ? 200 * ((clamped - min) / (max - min)) : 0;
+      const text = value === null ? "" : `${value}${units ? " " + units : ""}`;
+
+      fill.setAttribute("height", height);
+      fill.setAttribute("y", 210 - height);
+      const segment = segments.find(segment => value <= segment.value) || segments.at(-1);
+      if (value !== null && segment) fill.style.fill = segment.color;
+      else fill.style.removeProperty("fill");
+
+      output.hidden = !showValue;
+      output.value = text;
+      svg.setAttribute("aria-invalid", String(!valid));
+      svg.setAttribute("aria-valuemin", min);
+      svg.setAttribute("aria-valuemax", max);
+      svg.setAttribute("aria-valuetext", valid ? (text || "No value") : "Invalid range: max must be greater than min");
+      if (value !== null && valid) svg.setAttribute("aria-valuenow", clamped);
+      else svg.removeAttribute("aria-valuenow");
+
+      scale.replaceChildren();
+      if (showScale && valid) {
+        for (let i = 0; i <= steps; i++) {
+          const y = 210 - 200 * i / steps;
+          const line = document.createElementNS(svg.namespaceURI, "line");
+          for (const [name, value] of Object.entries({ x1: 36, x2: 42, y1: y, y2: y })) {
+            line.setAttribute(name, value);
+          }
+          const label = document.createElementNS(svg.namespaceURI, "text");
+          label.setAttribute("x", 46);
+          label.setAttribute("y", y);
+          label.textContent = String(Number((min + (max - min) * i / steps).toPrecision(6)));
+          scale.append(line, label);
+        }
+      }
+    }
+  }
+</script>

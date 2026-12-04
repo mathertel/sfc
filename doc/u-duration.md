@@ -3,7 +3,7 @@
 The `<input is='u-duration'>` extends the functionality of the standard `<input>` element for
 capturing duration values.
 
-![u-duration component](/doc/images/u-duration.png){style="margin-left:2em"}
+![u-duration component](images/u-duration.png){style="margin-left:2em"}
 
 > [!note] The standard html `<input>` element can be used to capture values from many different data
 > types like numbers, dates, times, colors and more.

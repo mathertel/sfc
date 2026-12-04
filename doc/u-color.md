@@ -6,7 +6,7 @@ implementation that can be used to select colors and re-assign the color to the 
 This element is useful at design time to show and change the colors that have been defined in a global CSS when building
 new UI components.
 
-![A u-color web component in a webpage, displaying a color value defined by a CSS variable.](/doc/images/u-color.png)
+![A u-color web component in a webpage, displaying a color value defined by a CSS variable.](./images/u-color.png)
 
 
 ## Setup

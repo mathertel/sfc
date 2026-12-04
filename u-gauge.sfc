@@ -4,7 +4,7 @@ based on segment definitions and a value.
 
 The component displays ...
 
-<u-gaugechart></u-gaugechart>
+<u-gauge></u-gauge>
 
 ## HTML Attributes
 
@@ -86,7 +86,7 @@ text {
 </style>
 
 <script>
-export default class UGaugeChart extends UComponent {
+export default class UGauge extends UComponent {
   // constants
   #RAD_OUT = 22;
   #RAD_IN = 12;

@@ -217,6 +217,5 @@ can be used even when the dialog is used in different situations.
 * <https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form>
 * <https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog>
 
-
-[u-form-json]: /doc/u-form-json.md
-[u-form-dialog]: /doc/u-form-dialog.md
+[u-form-json]: ../doc/u-form-json.md
+[u-form-dialog]: ../doc/u-form-dialog.md

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test &lt;u-vmeter&gt;</title>
+  <link href="/docstyle.css" rel="stylesheet" />
+  <script src="/loader.js"></script>
+</head>
+<body>
+  <h1>Test &lt;u-vmeter&gt;</h1>
+  <u-vmeter id="temperature" min="-20" max="50" value="15"
+    units="°C" show-scale show-value></u-vmeter>
+  <label>Temperature
+    <input id="reading" type="range" min="-20" max="50" value="15" />
+  </label>
+  <label><input id="scale" type="checkbox" checked /> Show scale</label>
+  <label><input id="readout" type="checkbox" checked /> Show value</label>
+  <button id="clear" type="button">Clear</button>
+  <u-markdown src="../doc/u-vmeter.md"></u-markdown>
+  <script>
+    window.loadComponent("u-vmeter,u-markdown").then(() => {
+      const meter = document.querySelector("#temperature");
+      meter.setOptions({
+        steps: 7,
+        segments: [
+          { value: 0, color: "royalblue" },
+          { value: 30, color: "seagreen" },
+          { value: 50, color: "tomato" }
+        ]
+      });
+      document.querySelector("#reading").addEventListener("input", event => meter.draw(event.target.value));
+      document.querySelector("#scale").addEventListener("change", event => meter.setOptions({ showScale: event.target.checked }));
+      document.querySelector("#readout").addEventListener("change", event => meter.setOptions({ showValue: event.target.checked }));
+      document.querySelector("#clear").addEventListener("click", () => meter.clear());
+      window.meterReady = true;
+    });
+  </script>
+</body>
+</html>
