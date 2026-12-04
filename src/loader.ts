@@ -69,6 +69,7 @@ class UComponent extends HTMLElement {
       if (this._scriptsUnloaded == 0) this.init();
     });
     this._scriptsUnloaded++;
+    if (url.pathname.endsWith(".mjs")) scr.type = "module";
     scr.src = url.href;
     this.shadowRoot?.appendChild(scr);
     console.log(this.tagName, `loading script ${src} from ${url.href}...`);

@@ -30,8 +30,8 @@ export default class MyMarkdown extends UComponent {
 
   constructor() {
     super();
-    this.importScript("markdown-it.js");
-    this.importScript("markdown-it-attrs.js");
+    this.importScript("assets/markdown-it.mjs");
+    this.importScript("assets/markdown-it-attrs.mjs");
   }
 
   // fetch file content

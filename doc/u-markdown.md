@@ -55,10 +55,10 @@ internal implementation details.
 
 ## Additional Notes
 
-The component loads `markdown-it.js` and `markdown-it-attrs.js` via
-`importScript`.  Ensure those files are available on the server (they are
-included in the repository).  The library version is the one shipped with the
-project.
+The component loads `assets/markdown-it.mjs` and
+`assets/markdown-it-attrs.mjs` via `importScript`. These browser modules are
+generated from the installed npm packages with `npm run build:markdown`; see
+[`assets/readme.md`](../assets/readme.md) for the update process.
 
 Open Topics:
 
