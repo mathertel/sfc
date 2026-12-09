@@ -34,18 +34,18 @@ preserves the supplied value without numeric conversion.
 
 ## Instance Properties
 
-- `value` -- Input as an attribute or JavaScript property. Takes precedence over inner
+* `value` -- Input as an attribute or JavaScript property. Takes precedence over inner
   text. If omitted initially, the component captures its trimmed inner text during
   initialization. Updates automatically refresh the output.
-- `currency` -- Currency code such as `EUR`, `USD`, or `JPY`. Uses `Intl.NumberFormat`
+* `currency` -- Currency code such as `EUR`, `USD`, or `JPY`. Uses `Intl.NumberFormat`
   currency style, including currency-specific decimal places, and automatically switches
   `mode` to currency internally. Supply a valid currency code; to return to plain text,
   set `mode="text"` rather than clearing `currency`.
-- `mode` -- Display mode, either `text` (the default) or `currency`. Text mode displays
+* `mode` -- Display mode, either `text` (the default) or `currency`. Text mode displays
   input literally, preserving numeric spelling such as leading zeros. Currency mode uses
   the configured currency. Setting `currency` selects currency mode; to start in text
   mode with a currency configured, place `mode="text"` after `currency`.
-- `locale` -- Locale identifier such as `de-DE` or `en-US`. Defaults to
+* `locale` -- Locale identifier such as `de-DE` or `en-US`. Defaults to
   `navigator.language`. Changes automatically refresh currency formatting and do not
   alter text-mode output.
 
@@ -53,9 +53,9 @@ All four attributes are also accessible as JavaScript properties.
 
 ## Instance Methods
 
-- `init()` -- Lifecycle hook that captures inner text if no value has been supplied and
+* `init()` -- Lifecycle hook that captures inner text if no value has been supplied and
   refreshes the output. Called automatically by the loader.
-- `attributeChangedCallback(name, oldValue, newValue)` -- Lifecycle hook that
+* `attributeChangedCallback(name, oldValue, newValue)` -- Lifecycle hook that
   synchronizes changes to `value`, `currency`, `mode`, and `locale`. Called
   automatically by the browser.
 

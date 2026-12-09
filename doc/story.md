@@ -85,10 +85,6 @@ In the final CSS you will find also some additional classes for centering conten
 You can find various examples off effects and techniques used in storytelling. Here I show
 some cases to line out the  approaches that are available without massive custom coding.
 
-### CSS Transitions
-
-### CSS Animations
-
 ### Sound Effects
 
 

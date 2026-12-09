@@ -8,9 +8,9 @@ classes, and other attributes. GitHub-style alerts are supported by
 
 The built browser modules are stored in this folder:
 
-- `markdown-it.mjs`
-- `markdown-it-attrs.mjs`
-- `markdown-it-alert.mjs` from the `@mdit/plugin-alert` package
+* `markdown-it.mjs`
+* `markdown-it-attrs.mjs`
+* `markdown-it-alert.mjs` from the `@mdit/plugin-alert` package
 
 They are bundled from the npm packages in `node_modules` and expose the existing
 `markdownit`, `markdownItAttrs`, and `markdownItAlert` globals used by the component.

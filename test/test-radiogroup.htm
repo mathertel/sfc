@@ -24,10 +24,36 @@
       background-color: #203050;
       color: white;
     }
+
+    /* https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox */
+    /* Flexbox layout for button groups */
+    .button-group {
+      display: inline flex;
+      flex-wrap: nowrap;
+      gap: 2px;
+
+      >button {
+        min-width: 0;
+        outline-offset: 0;
+
+        &:not(:first-child) {
+          border-left: 0;
+          border-top-left-radius: 0;
+          border-bottom-left-radius: 0;
+        }
+
+        &:not(:last-child) {
+          border-right: 0;
+          border-top-right-radius: 0;
+          border-bottom-right-radius: 0;
+        }
+
+      }
+    }
   </style>
   <script src="/loader.js"></script>
   <script>
-    var allSFCLoaded = window.loadComponent('u-radiogroup,u-markdown');
+    var allSFCLoaded = window.loadComponent('u-radiogroup,u-icon,u-markdown');
   </script>
 </head>
 
@@ -54,19 +80,35 @@
 
       <h3>input radio elements</h3>
       <u-radiogroup id="size" name="size">
-        <label>Small:<input type="radio" value="s" aria-label="small"></label>
+        <label>Small:</label><input type="radio" value="s" aria-label="small">
         <label for="id662">Medium:</label><input type="radio" id="id662" value="m" aria-label="medium" checked>
         <label>Large:</label><input type="radio" value="l" aria-label="large">
       </u-radiogroup>
+      
+
+      <span class="button-group pill ">
+        <button><u-icon use="config"></u-icon></button>
+        <button><u-icon use="ed-bold"></u-icon></button>
+        <button><u-icon use="ed-italic"></u-icon></button>
+        <button><u-icon use="ed-strike"></u-icon></button>
+        <button><b>X</b></button>
+        <button><b><i>I</i></b></button>
+      </span>
 
       <p>
-        <button type="submit">Submit</button>
-        <button type="reset">Reset</button>
+        <button class="pill" type="submit">Submit</button>
+        <button class="pill" type="reset">Reset</button>
       </p>
     </form>
 
     <pre id="data"></pre>
     <p>submitted: <span id="submitted">0</span></p>
+
+    <hr />
+    <button>Standard</button>
+    <button class="primary">Primary</button>
+    <button disabled>Disabled</button>
+
 
     <hr />
     <u-markdown src="../doc/u-radiogroup.md"></u-markdown>
@@ -85,6 +127,19 @@
       counter.textContent = String(Number(counter.textContent) + 1);
     });
     allSFCLoaded.then(() => requestAnimationFrame(showData));
+
+    function fixLabels() {
+      // all labels, followed by a input but not linked with a for attribute get linked
+      const labels = document.querySelectorAll('label:not([for])');
+      labels.forEach(label => {
+        const input = label.nextElementSibling;
+        if (input && input.tagName === 'INPUT') {
+          const id = input.id || `id${Math.random().toString(36).substr(2, 9)}`;
+          input.id = id;
+          label.setAttribute('for', id);
+        }
+      });
+    };
   </script>
 </body>
 

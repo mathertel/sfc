@@ -134,7 +134,6 @@ javascript esm module.
 * [Automated Testing](/doc/testing.md)
 
 
-
 * <https://github.com/web-padawan/awesome-web-components/tree/main>
 
 * Hints and repositories from Andrea Giammarchi:
