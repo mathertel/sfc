@@ -79,6 +79,8 @@ test('u-countdown starts automatically when the autostart attribute is present',
   await page.goto('/test/test-countdown.htm');
   await page.evaluate(() => window.allSFCLoaded);
 
+  await page.clock.install();
+
   await page.evaluate(() => {
     window.datahub.publish('autoTimer', '00:00:02');
     const countdown = document.createElement('u-countdown');
@@ -87,5 +89,9 @@ test('u-countdown starts automatically when the autostart attribute is present',
     document.body.append(countdown);
   });
 
-  await expect.poll(() => page.evaluate(() => window.datahub.get('autoTimer')), { timeout: 2500 }).toBe('00:00:01');
+  await page.clock.runFor(1100);
+
+  await expect.poll(() =>
+    page.evaluate(() => window.datahub.get('autoTimer'))
+  ).toBe('00:00:01');
 });

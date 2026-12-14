@@ -21,12 +21,13 @@ test('u-story scrolls through each step and disables the button at the end', asy
   await page.goto('/test/test-story.htm');
 
   const story = page.locator('u-story');
-  const steps = story.locator('.story-step');
+  const sections = story.locator(':scope > section');
   const button = story.getByRole('button', { name: 'Scroll to next section' });
 
-  for (let index = 1; index < await steps.count(); index++) {
+  const count = await sections.count();
+  for (let index = 1; index < count; index++) {
     await button.click();
-    await expect.poll(() => steps.nth(index).evaluate((step) => Math.abs(step.getBoundingClientRect().top)))
+    await expect.poll(async () => Math.abs((await sections.nth(index).boundingBox()).y))
       .toBeLessThan(2);
   }
 

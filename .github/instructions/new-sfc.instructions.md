@@ -1,3 +1,4 @@
+---
 title: Create a new sfc component
 applyTo: "*.sfc,doc/u-*.md,test/test-*.htm,playwright/*.spec.js"
 description: Step-by-step plan for creating a new SFC web component (u-*.sfc), including its documentation, test page, and Playwright test
