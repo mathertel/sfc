@@ -1,5 +1,4 @@
-﻿<!--
-
+<!--
 File: u-datahub.sfc
 
 A custom element that provides the same publish/subscribe data layer as the legacy
@@ -7,9 +6,7 @@ standalone data-hub.js module, but as a SFC component.
 
 Copyright (c) 2025 by Matthias Hertel, http://www.mathertel.de
 This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/License.aspx
-
 -->
-
 <script>
   export default class UDataHub extends UComponent {
     registry = new Set();
@@ -192,12 +189,12 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
             } else {
               const node = cursor.pathNodes[len - 1];
 
-                if (!Object.prototype.hasOwnProperty.call(node, key) ||
-                  node[key] === null || typeof node[key] !== 'object' ||
-                  Array.isArray(node[key]) !== Array.isArray(newValue)) {
-                  const replacement = Array.isArray(newValue) ? [] : {};
-                  node[key] = replacement;
-                  cursor.pathNodes[cursor.pathNodes.length - 1] = replacement;
+              if (!Object.prototype.hasOwnProperty.call(node, key) ||
+                node[key] === null || typeof node[key] !== 'object' ||
+                Array.isArray(node[key]) !== Array.isArray(newValue)) {
+                const replacement = Array.isArray(newValue) ? [] : {};
+                node[key] = replacement;
+                cursor.pathNodes[cursor.pathNodes.length - 1] = replacement;
                 changedThis = true;
               }
 
