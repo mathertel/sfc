@@ -42,3 +42,61 @@ test('form and DataHub stay synchronized according to the selected mode', async 
   await expect(ageInput).toHaveValue('');
   await expect(page.getByRole('checkbox', { name: 'Active:' })).not.toBeChecked();
 });
+
+test('DataHub preserves falsy values and deletes null or undefined properties', async ({ page }) => {
+  await page.goto('/test/test-formdata.htm');
+  await page.waitForFunction(() => window.datahub);
+
+  const result = await page.evaluate(() => {
+    const datahub = window.datahub;
+    datahub.clear();
+
+    datahub.publish('falsy', {
+      falseValue: false,
+      zeroValue: 0,
+      emptyValue: ''
+    });
+
+    datahub.publish('nested', {
+      keep: 'yes',
+      deleteNull: 'old',
+      deleteUndefined: 'old'
+    });
+    datahub.publish('nested', {
+      deleteNull: null,
+      deleteUndefined: undefined
+    });
+
+    datahub.publish('direct', { old: true });
+    datahub.publish('direct', null);
+    datahub.publish('missing.child', null);
+    datahub.publish('missingUndefined.child', undefined);
+
+    return {
+      falseValue: datahub.get('falsy.falsevalue'),
+      zeroValue: datahub.get('falsy.zerovalue'),
+      emptyValue: datahub.get('falsy.emptyvalue'),
+      nested: datahub.get('nested'),
+      direct: datahub.get('direct'),
+      missing: datahub.get('missing'),
+      missingUndefined: datahub.get('missingUndefined'),
+      root: datahub.get('')
+    };
+  });
+
+  expect(result.falseValue).toBe(false);
+  expect(result.zeroValue).toBe(0);
+  expect(result.emptyValue).toBe('');
+  expect(result.nested).toEqual({ keep: 'yes' });
+  expect(result.direct).toBeUndefined();
+  expect(result.missing).toBeUndefined();
+  expect(result.missingUndefined).toBeUndefined();
+  expect(result.root).toEqual({
+    falsy: {
+      falsevalue: false,
+      zerovalue: 0,
+      emptyvalue: ''
+    },
+    nested: { keep: 'yes' }
+  });
+});

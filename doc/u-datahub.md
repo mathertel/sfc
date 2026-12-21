@@ -48,8 +48,9 @@ window.datahub.configurePersistence(localStorage, "datahub");
 
 The `publish` function in the **DataHub** element is used to add, merge or delete data
 on the `data` into the store at `path` and notifies matching subscribers. Dot, slash,
-and bracket path syntax are accepted. Publishing `undefined` at a path deletes that
-value.
+and bracket path syntax are accepted. Publishing `null` or `undefined` at a path
+deletes that value consistently, including nested properties. Falsy values
+`false`, `0`, and `""` remain stored values and are not treated as missing.
 
 ```javascript
 window.datahub.publish("user.profile", { name: "Ada" });

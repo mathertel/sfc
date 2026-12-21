@@ -59,7 +59,23 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
       keys = typeof path === 'string' ? this.tokenizePath(path) : path;
 
       for (const key of keys) {
-        if (!obj[key]) {
+        while (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) {
+          if (!create) {
+            throw new Error(`Node not found '${path}'`);
+          }
+          const parentIndex = cursor.pathNodes.length - 1;
+          if (parentIndex < 1) {
+            throw new Error(`Node not found '${path}'`);
+          }
+          const parent = cursor.pathNodes[parentIndex - 1];
+          const parentKey = cursor.pathKeys[parentIndex];
+          const replacement = {};
+          parent[parentKey] = replacement;
+          cursor.pathNodes[parentIndex] = replacement;
+          obj = replacement;
+        }
+
+        if (!Object.prototype.hasOwnProperty.call(obj, key)) {
           if (create) {
             obj[key] = {};
           } else {
@@ -78,7 +94,7 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
       const _walk = (cursor) => {
         const obj = cursor.pathNodes.at(-1);
 
-        if (typeof obj === 'object') {
+        if (obj !== null && typeof obj === 'object') {
           for (const key in obj) {
             cursor.pathKeys.push(key);
             cursor.pathNodes.push(obj[key]);
@@ -106,18 +122,57 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
       let hasChanged = false;
       const len = cursor.pathKeys.length;
 
-      if (typeof obj !== 'object') {
+      if (obj === undefined || obj === null) {
+        if (len === 1) {
+          const store = cursor.pathNodes[0];
+          const changed = Object.keys(store).length > 0;
+          if (changed) {
+            cursor.pathNodes[0] = {};
+            Object.keys(store).forEach((key) => delete store[key]);
+            cbFunc('', undefined);
+          }
+          return changed;
+        }
+
         const node = cursor.pathNodes[len - 2];
         const key = cursor.pathKeys[len - 1];
 
-        if ((obj === undefined) || (obj === null)) {
+        if (Object.prototype.hasOwnProperty.call(node, key)) {
           delete node[key];
+          cursor.pathNodes[len - 1] = undefined;
+          cbFunc(cursor.pathKeys.join('.').substring(1), undefined);
+          if (len >= 3) {
+            cbFunc(cursor.pathKeys.slice(0, -1).join('.').substring(1), cursor.pathNodes[len - 2]);
+          }
           hasChanged = true;
-        } else if (node[key] !== obj) {
+        }
+      } else if (typeof obj !== 'object') {
+        const node = cursor.pathNodes[len - 2];
+        const key = cursor.pathKeys[len - 1];
+
+        if (node[key] !== obj) {
           cursor.pathNodes[len - 1] = node[key] = obj;
+          cbFunc(cursor.pathKeys.join('.').substring(1), obj);
+          if (len >= 3) {
+            cbFunc(cursor.pathKeys.slice(0, -1).join('.').substring(1), cursor.pathNodes[len - 2]);
+          }
           hasChanged = true;
         }
       } else {
+        if (len >= 2) {
+          const node = cursor.pathNodes[len - 2];
+          const key = cursor.pathKeys[len - 1];
+          const existing = node[key];
+
+          if (existing === null || typeof existing !== 'object' ||
+            Array.isArray(existing) !== Array.isArray(obj)) {
+            const replacement = Array.isArray(obj) ? [] : {};
+            node[key] = replacement;
+            cursor.pathNodes[len - 1] = replacement;
+            hasChanged = true;
+          }
+        }
+
         for (let key in obj) {
           if (Object.prototype.hasOwnProperty.call(obj, key)) {
             let changedThis = false;
@@ -130,16 +185,19 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
             cursor.pathKeys.push(key);
             cursor.pathNodes.push(cursor.pathNodes[len - 1][key]);
 
-            if (typeof newValue !== 'object') {
+            if (newValue === null || newValue === undefined || typeof newValue !== 'object') {
               if (this.#mergeData(cursor, newValue, cbFunc)) {
                 changedThis = true;
               }
             } else {
               const node = cursor.pathNodes[len - 1];
 
-              if (!node[key]) {
-                node[key] = Array.isArray(newValue) ? [] : {};
-                cursor.pathNodes[cursor.pathNodes.length - 1] = node[key];
+                if (!Object.prototype.hasOwnProperty.call(node, key) ||
+                  node[key] === null || typeof node[key] !== 'object' ||
+                  Array.isArray(node[key]) !== Array.isArray(newValue)) {
+                  const replacement = Array.isArray(newValue) ? [] : {};
+                  node[key] = replacement;
+                  cursor.pathNodes[cursor.pathNodes.length - 1] = replacement;
                 changedThis = true;
               }
 
@@ -156,6 +214,10 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
             cursor.pathKeys.pop();
             cursor.pathNodes.pop();
           }
+        }
+
+        if (hasChanged) {
+          cbFunc(cursor.pathKeys.join('.').substring(1), cursor.pathNodes.at(-1));
         }
       }
 
@@ -236,21 +298,23 @@ This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/
     }
 
     publish(path, obj) {
-      const cursor = this.#findPath(this.store, path, true);
-      const changed = this.#mergeData(cursor, obj, (path, value) => this.#inform(path, value));
-
-      if ((changed && cursor.pathKeys.length > 0) && (!obj)) {
-        const p = cursor.pathKeys.join('.').substring(1);
-        this.#inform(p, undefined);
-        cursor.pathKeys.pop();
-        cursor.pathNodes.pop();
+      let cursor;
+      if (obj === undefined || obj === null) {
+        if (!path || (Array.isArray(path) && path.length === 0)) {
+          cursor = { pathKeys: [''], pathNodes: [this.store] };
+        } else {
+          try {
+            cursor = this.#findPath(this.store, path, false);
+          } catch (_e) {
+            cursor = undefined;
+          }
+        }
+      } else {
+        cursor = this.#findPath(this.store, path, true);
       }
 
-      while (changed && cursor.pathKeys.length > 0) {
-        const p = cursor.pathKeys.join('.').substring(1);
-        this.#inform(p, cursor.pathNodes.at(-1));
-        cursor.pathKeys.pop();
-        cursor.pathNodes.pop();
+      if (cursor) {
+        this.#mergeData(cursor, obj, (changedPath, value) => this.#inform(changedPath, value));
       }
 
       if (this.storageObject) {

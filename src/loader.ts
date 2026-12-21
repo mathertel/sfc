@@ -54,6 +54,8 @@ class UComponent extends HTMLElement {
 
   // _scriptsUnloaded counts the number of scripts to be loaded.
   _scriptsUnloaded = 0;
+  _scriptsFailed = false;
+  _initStarted = false;
 
   // importScript() loads a external script required by the component into the shadow DOM and tracks loading.
   // this function must be called in the constructor of the component.
@@ -66,12 +68,22 @@ class UComponent extends HTMLElement {
     scr.addEventListener("load", (evt) => {
       console.log(this.tagName, `script ${src} loaded.`);
       this._scriptsUnloaded--;
-      if (this._scriptsUnloaded == 0) this.init();
+      if (this._scriptsUnloaded === 0) this._initWhenReady();
+    });
+    scr.addEventListener("error", () => {
+      this._scriptsUnloaded--;
+      this._scriptsFailed = true;
+      const error = new Error(`Failed to load component script ${url.href}`);
+      console.error('SFC', error);
+      this.dispatchEvent(new CustomEvent('sfcerror', {
+        detail: { src: url.href, error },
+        bubbles: true
+      }));
     });
     this._scriptsUnloaded++;
     if (url.pathname.endsWith(".mjs")) scr.type = "module";
     scr.src = url.href;
-    this.shadowRoot?.appendChild(scr);
+    (this.shadowRoot || document.head).appendChild(scr);
     console.log(this.tagName, `loading script ${src} from ${url.href}...`);
   }
 
@@ -153,25 +165,45 @@ class UComponent extends HTMLElement {
       this.sfcConnected = true;
 
       // add event listeners
-      Object.getOwnPropertyNames(this.constructor.prototype)
-        .filter(key => key.startsWith('on'))
-        .forEach(key => {
-          console.debug('UC', `addEvent(${key})`);
+      const events = new Set<string>();
+      let prototype = this.constructor.prototype;
+      while (prototype && prototype !== UComponent.prototype) {
+        Object.getOwnPropertyNames(prototype)
+          .filter(key => key.startsWith('on') && typeof prototype[key] === 'function')
+          .forEach(key => {
+            const eventName = key.substring(2).toLowerCase();
+            if (events.has(eventName)) return;
+            events.add(eventName);
+            console.debug('UC', `addEvent(${key})`);
 
-          if (key.toLowerCase() !== key) {
-            console.error('UC', `Event name ${key} is not lower case.`);
-          }
-          // call handleEvent() when the event is triggered.
-          this.addEventListener(key.substring(2).toLowerCase(), this);
-        });
-
-      if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', this.init.bind(this));
-      } else {
-        // init() the component before next redraw
-        window.requestAnimationFrame(this.init.bind(this));
+            if (key.toLowerCase() !== key) {
+              console.error('UC', `Event name ${key} is not lower case.`);
+            }
+            // call handleEvent() when the event is triggered.
+            this.addEventListener(eventName, this);
+          });
+        prototype = Object.getPrototypeOf(prototype);
       }
     }
+
+    if (!this._initStarted && !this._scriptsFailed) {
+      const init = this._initWhenReady.bind(this);
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', init, { once: true });
+      } else {
+        // init() the component before next redraw
+        window.requestAnimationFrame(init);
+      }
+    }
+  }
+
+  _initWhenReady() {
+    if (this._initStarted || this._scriptsUnloaded > 0 || this._scriptsFailed ||
+      !this.sfcConnected || !this.isConnected) {
+      return;
+    }
+    this._initStarted = true;
+    this.init();
   }
 
   // disconnectedCallback() {
