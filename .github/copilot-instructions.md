@@ -12,6 +12,9 @@ Purpose: Quickly orient an AI coding agent to be productive in this repository.
   parsed and defined), `src/data-hub.ts` (publish/subscribe semantics), `test/index.htm`
   (integration test harness), and `doc/` for component docs.
 
+* **Don't use:** Exclude any information from the file `_temp.md` (project raw ideas and notes) , any
+  back files `*.bak` and files from the `_back` folder (older versions of files).
+
 * When asked to create a new SFC component, read and follow the step-by-step plan in
 `.github/instructions/new-sfc.instructions.md` before creating any files.
 
