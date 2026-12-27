@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test &lt;u-vslider&gt;</title>
+  <link href="/docstyle.css" rel="stylesheet" />
+  <script src="/loader.js"></script>
+</head>
+<body>
+  <h1>Test &lt;u-vslider&gt;</h1>
+
+  <form id="slider-form">
+    <u-vslider id="volume" name="volume" value="50"
+    style="height: 12em;"></u-vslider>
+    <u-vslider id="compact" name="compact" value="25"
+      style="height: 8em;"></u-vslider>
+    <p>
+      <button type="reset">Reset</button>
+      <button type="submit">Submit</button>
+    </p>
+  </form>
+  <pre id="form-data"></pre>
+
+  <u-markdown src="../doc/u-vslider.md"></u-markdown>
+
+  <script>
+    window.loadComponent("u-vslider,u-markdown").then(() => {
+      const form = document.querySelector("#slider-form");
+      const output = document.querySelector("#form-data");
+      const showData = () => {
+        output.textContent = JSON.stringify(Array.from(new FormData(form)));
+      };
+      form.addEventListener("input", showData);
+      form.addEventListener("change", showData);
+      form.addEventListener("reset", () => setTimeout(showData));
+      form.addEventListener("submit", event => event.preventDefault());
+      showData();
+      window.vsliderReady = true;
+    });
+  </script>
+</body>
+</html>

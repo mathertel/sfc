@@ -1,0 +1,214 @@
+<!--
+
+File: u-vslider.sfc
+
+Copyright (c) 2026 by Matthias Hertel, http://www.mathertel.de
+This work is licensed under a BSD-3-Clause license. See http://www.mathertel.de/License.aspx
+
+Implementation of a form-associated vertical range slider for values from 0 through 100.
+
+Example:
+<u-vslider name="volume" value="50"></u-vslider>
+
+-->
+
+<template>
+  <div class="range-box">
+    <input id="range" class="range" type="range" min="0" max="100" step="1" value="50" />
+  </div>
+</template>
+
+<style scoped>
+  :host {
+    display: inline-block;
+    width: 4em;
+    height: 12em;
+  }
+
+  .range-box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    container-type: size;
+  }
+
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: block;
+    width: 100cqh;
+    height: 1.875em;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  .range:focus {
+    outline: none;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    box-sizing: border-box;
+    height: 0.75em;
+    background: #0c4a6e;
+    border: 0;
+    border-radius: 20px;
+  }
+
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 1.875em;
+    height: 1.875em;
+    margin-top: -0.5625em;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    border-radius: 50%;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(2, 132, 199, 0.45);
+  }
+
+  .range::-moz-range-track {
+    box-sizing: border-box;
+    height: 0.75em;
+    background: #0c4a6e;
+    border: 0;
+    border-radius: 20px;
+  }
+
+  .range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.875em;
+    height: 1.875em;
+    background: #ffffff;
+    border: 4px solid #0284c7;
+    border-radius: 50%;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(2, 132, 199, 0.45);
+  }
+
+  .range:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+</style>
+
+<script>
+  export default class UVSlider extends UComponent {
+    static formAssociated = true;
+
+    static observedAttributes = ["name", "value", "step", "disabled"];
+
+    #input;
+    #internals = this.attachInternals();
+    #defaultValue = 50;
+
+    constructor() {
+      super();
+      this.#input = this.shadowRoot.getElementById("range");
+
+      this.#input.addEventListener("input", () => {
+        this.#setValue(this.#input.value, true, true);
+      });
+      this.#input.addEventListener("change", () => {
+        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      });
+    }
+
+    init() {
+      this.#defaultValue = this.#readValue(this.getAttribute("value"), 50);
+      this.#sync();
+    }
+
+    setValue(value) {
+      this.#setValue(value, true, false);
+    }
+
+    getValue() {
+      return this.#value();
+    }
+
+    reset() {
+      this.#setValue(this.#defaultValue, true, false);
+    }
+
+    formResetCallback() {
+      this.#setValue(this.#defaultValue, true, false);
+    }
+
+    formDisabledCallback(disabled) {
+      this.#input.disabled = disabled;
+    }
+
+    formStateRestoreCallback(state) {
+      if (state !== null) this.setValue(state);
+    }
+
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      if (name === "value") {
+        this.#setValue(newValue === null ? 50 : newValue, false, false);
+      } else {
+        this.#sync();
+      }
+    }
+
+    #value() {
+      const number = Number(this.#input?.value);
+      return Number.isFinite(number) ? number : 50;
+    }
+
+    #readValue(value, fallback) {
+      if (value === null || value === undefined || String(value).trim() === "") return fallback;
+      const number = Number(value);
+      return Number.isFinite(number) ? Math.max(0, Math.min(100, number)) : fallback;
+    }
+
+    #setValue(value, reflect, dispatchInput) {
+      const next = this.#readValue(value, this.#value());
+      if (reflect) this.setAttribute("value", String(next));
+      this.#input.value = String(next);
+      this.#input.setAttribute("aria-valuenow", String(next));
+      this.#internals.setFormValue(this.hasAttribute("disabled") ? null : String(next));
+
+      if (dispatchInput) {
+        this.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+      }
+    }
+
+    #sync() {
+      const step = this.#readStep(this.getAttribute("step"));
+      const value = this.#readValue(this.getAttribute("value"), 50);
+
+      this.#input.min = "0";
+      this.#input.max = "100";
+      this.#input.step = String(step);
+      this.#input.value = String(value);
+      this.#input.disabled = this.hasAttribute("disabled");
+      this.#input.setAttribute("aria-valuenow", String(value));
+      this.#internals.setFormValue(this.hasAttribute("disabled") ? null : String(value));
+    }
+
+    #readStep(value) {
+      if (value === null || value === undefined) return 1;
+      const number = Number(value);
+      return Number.isFinite(number) && number > 0 && number <= 100 ? number : 1;
+    }
+  }
+</script>

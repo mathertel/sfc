@@ -31,6 +31,7 @@
 | [Toast](u-toast.md)               |            | Displays fly-in toast messages.             | [Test](/test/test-toast.htm)        |
 | [Toggle](u-toggle.md)             |            | Toggles a boolean value.                    | [Test](/test/test-toggle.htm)       |
 | [VMeter](u-vmeter.md)             |            | Displays a numeric value as a vertical bar. | [Test](/test/test-vmeter.htm)       |
+| [VSlider](u-vslider.md)           |            | Adjusts a form value with a vertical range. | [Test](/test/test-vslider.htm)      |
 
 ## Extending existing HTML Elements
 
