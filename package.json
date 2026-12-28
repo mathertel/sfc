@@ -10,6 +10,7 @@
   },
   "scripts": {
     "serve": "npx http-server -p 4173 -d -i -c-1 ",
+    "test:bin": "node --test bin/*.test.js",
     "test:e2e": "playwright test",
     "test:e2e:show": "playwright test --headed --workers=1",
     "test:src": "tsc -noEmit -p src\\tsconfig.json",
